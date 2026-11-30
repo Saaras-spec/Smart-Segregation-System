@@ -1,0 +1,255 @@
+================================================================================
+TASKS COMPLETED — SMART WASTE SEGREGATION AND REWARD MANAGEMENT SYSTEM
+================================================================================
+
+This file tracks all completed and verified development work.
+Tasks are added here only after implementation and verification are complete.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Initial Repository Inspection & Tracking Setup
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - TASKS_COMPLETED.txt
+  - TASKS_REMAINING.txt
+  - PROJECT_ROADMAP.txt
+Summary        :
+  Inspected the workspace root ("smart segregation system"). Confirmed that no
+  frontend/ or backend/ codebase exists yet (only desktop.ini and a screenshot
+  file). Verified Node.js (v24.11.1) and npm (11.6.2) are installed. Created
+  the three mandatory project tracking files and prepared the MVP plan.
+Testing        : Verified workspace contents and Node/npm availability via CLI.
+Verified       : Yes (awaiting user approval before starting implementation).
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 1: Backend Express & MongoDB Setup
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/package.json
+  - backend/.env.example
+  - backend/config/db.js
+  - backend/middleware/errorMiddleware.js
+  - backend/server.js
+Summary        :
+  Configured Express server with CORS, JSON parsing, centralized error
+  handling (notFound + errorHandler), MongoDB connection helper (connectDB),
+  and GET /api/health endpoint. Installed backend npm dependencies.
+Testing        : Started backend/server.js and verified GET /api/health
+                 returned HTTP 200 with JSON status.
+Verified       : Yes (DB shows "disconnected" until user adds MONGODB_URI in backend/.env).
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 1: Frontend Next.js App Router Setup
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - frontend/package.json
+  - frontend/.env.example
+  - frontend/.env.local
+  - frontend/next.config.mjs
+  - frontend/postcss.config.mjs
+  - frontend/app/globals.css
+  - frontend/app/layout.js
+  - frontend/app/page.js
+  - frontend/lib/api.js
+  - frontend/components/ApiHealthBadge.jsx
+Summary        :
+  Configured Next.js 15 (App Router, JavaScript only, Tailwind CSS v4). Created
+  reusable apiRequest() helper in lib/api.js and a green-and-white landing page
+  with ApiHealthBadge Client Component to verify backend communication.
+Testing        : Ran `npm --prefix frontend run build`; compiled and generated
+                 static pages cleanly with zero errors.
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 1: MongoDB Atlas Connection Configuration
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/.env (local secrets file, not for git)
+Summary        :
+  Moved Atlas connection string and JWT secret from backend/.env.example into
+  backend/.env, added the `smart_segregation` database name to the URI, and
+  restored backend/.env.example to safe placeholder values.
+Testing        : Started backend/server.js and probed GET /api/health.
+                 Confirmed `database: "connected"` to MongoDB Atlas.
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 2: Authentication Backend & Role-Based Authorization
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/models/User.js
+  - backend/models/Wallet.js
+  - backend/middleware/authMiddleware.js
+  - backend/middleware/roleMiddleware.js
+  - backend/controllers/authController.js
+  - backend/routes/authRoutes.js
+  - backend/utils/seedDemoUsers.js
+Files Modified :
+  - backend/server.js
+Summary        :
+  Implemented User model (with bcryptjs password hashing and matchPassword),
+  Wallet model (auto-created on citizen registration), JWT authMiddleware
+  (protect), roleMiddleware (authorizeRoles), and /api/auth/register, /login,
+  /me endpoints. Public registration enforces role='citizen'. Created
+  seedDemoUsers.js for demo admin and operator accounts.
+Testing        : Seeded admin & operator in Atlas; tested POST /api/auth/register
+                 (verified role='citizen' enforcement and wallet creation),
+                 GET /api/auth/me, and POST /api/auth/login for all 3 roles.
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 2: Frontend Auth Pages & Role-Based Dashboards
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - frontend/lib/auth.js
+  - frontend/components/AuthGuard.jsx
+  - frontend/components/DashboardShell.jsx
+  - frontend/app/login/page.js
+  - frontend/app/register/page.js
+  - frontend/app/dashboard/page.js
+  - frontend/app/operator/page.js
+  - frontend/app/admin/page.js
+Summary        :
+  Implemented JWT/session helpers, AuthGuard (verifies /api/auth/me and
+  enforces allowedRoles), shared DashboardShell with sidebar & logout, /login,
+  /register, and starter role-guarded dashboards for citizen, operator, and admin.
+Testing        : Ran `npm --prefix frontend run build`; all 9 routes compiled
+                 cleanly with zero errors.
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 3: Collection Centre Management (Backend & Frontend)
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/models/CollectionCentre.js
+  - backend/controllers/centreController.js
+  - backend/routes/centreRoutes.js
+  - frontend/app/centres/page.js
+  - frontend/app/admin/centres/page.js
+Files Modified :
+  - backend/server.js
+  - backend/controllers/authController.js
+  - frontend/components/DashboardShell.jsx
+Summary        :
+  Implemented CollectionCentre Mongoose model and REST APIs (GET /api/centres
+  for active centres, GET /api/centres/admin, POST, PUT, PATCH status, and
+  PATCH assign-operator for admins). Updated authController to populate
+  operator's assigned centreId. Built citizen /centres page and admin
+  /admin/centres management UI.
+Testing        : Tested creating "GreenPoint Sector 12", assigning demo operator,
+                 verifying /api/auth/me returns populated centreId, and
+                 verifying GET /api/centres. Built Next.js frontend (11 routes).
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 4: Reward Engine, Operator Collection & Atomic Wallet Credit
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/models/RewardRule.js
+  - backend/models/Collection.js
+  - backend/models/Transaction.js
+  - backend/services/rewardService.js
+  - backend/services/collectionService.js
+  - backend/controllers/collectionController.js
+  - backend/routes/collectionRoutes.js
+Files Modified :
+  - backend/server.js
+  - frontend/app/operator/page.js
+Summary        :
+  Implemented RewardRule (default Plastic=10, Metal=15, General=0), Collection
+  (with unique sparse idempotencyKey index), and Transaction models. Created
+  centralized rewardService.js for backend-only Green Coin math and
+  collectionService.js using MongoDB Atlas transactions to atomically create
+  collections, credit Wallet balance/totalEarned, and record earning
+  transactions. Built /operator dashboard with assigned centre info, today's
+  stats, citizen search, and New Collection Form with live reward preview.
+Testing        : Tested POST /api/collections (2.5 kg plastic + 1.2 kg metal +
+                 3 kg general = 43 coins, wallet credited to 43), verified
+                 duplicate idempotencyKey returns dup=True without double-credit,
+                 verified negative weight returns HTTP 400, and built frontend.
+Verified       : Yes.
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 5: Citizen Dashboard, Wallet, History & Profile
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/controllers/walletController.js
+  - backend/routes/walletRoutes.js
+  - frontend/app/wallet/page.js
+  - frontend/app/collections/page.js
+  - frontend/app/profile/page.js
+Files Modified :
+  - backend/server.js
+  - frontend/app/dashboard/page.js
+Summary        :
+  Implemented GET /api/wallet/my and GET /api/wallet/dashboard (scoped strictly
+  to req.user._id for citizen data ownership). Built citizen /dashboard
+  (welcome, balance, total waste, completed collections, recent history,
+  available centres), /wallet (balance, total earned, transaction history),
+  /collections (full private collection history), and /profile.
+Testing        : Tested GET /api/wallet/dashboard, /api/wallet/my, and
+                 /api/collections/my against Atlas. Ran `next build` (14 routes
+                 compiled cleanly).
+Verified       : Yes.
+
+
+--------------------------------------------------------------------------------
+[COMPLETED] Milestone 6: Rewards Catalogue, Admin Dashboard & Final Verification
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/models/Reward.js
+  - backend/controllers/rewardController.js
+  - backend/routes/rewardRoutes.js
+  - backend/controllers/adminController.js
+  - backend/routes/adminRoutes.js
+  - frontend/app/rewards/page.js
+Files Modified :
+  - backend/server.js
+  - frontend/app/admin/page.js
+Summary        :
+  Implemented Reward model and GET /api/rewards (auto-seeding 3 sample eco
+  rewards) plus catalogue-only /rewards page. Implemented GET /api/admin/overview
+  and PUT /api/admin/reward-rules, and built /admin dashboard displaying system
+  totals (citizens, operators, centres, collections, waste, coins distributed),
+  reward rate editor, user directory, and all collection records.
+Testing        : Verified GET /api/rewards (3 items), GET /api/admin/overview,
+                 PUT /api/admin/reward-rules, HTTP 403 role enforcement across
+                 citizen/operator/admin boundaries, and `next build` (15 routes
+                 compiled cleanly).
+Verified       : Yes. Phase 1 Core MVP is 100% complete!
+
+--------------------------------------------------------------------------------
+[COMPLETED] Enhancement: Waste Collection Image Upload (Multer)
+--------------------------------------------------------------------------------
+Date Completed : 2026-11-29
+Files Created  :
+  - backend/middleware/uploadMiddleware.js
+Files Modified :
+  - backend/package.json (added multer)
+  - backend/models/Collection.js
+  - backend/services/collectionService.js
+  - backend/controllers/collectionController.js
+  - backend/routes/collectionRoutes.js
+  - backend/server.js
+  - frontend/lib/api.js
+  - frontend/app/operator/page.js
+  - frontend/app/collections/page.js
+Summary        :
+  Added optional waste collection photo upload using multer (JPEG/PNG/WebP,
+  5 MB max) saved to backend/uploads/ and served statically at /uploads/*.
+  Updated Operator New Collection Form to preview and submit FormData with an
+  optional image, and added Photo links to Operator and Citizen collection
+  history tables.
+Testing        : Uploaded PNG via multipart POST /api/collections (imageUrl
+                 saved and 10 coins credited), verified GET /uploads/<file>
+                 returned HTTP 200, and ran `next build` (15 routes).
+Verified       : Yes.

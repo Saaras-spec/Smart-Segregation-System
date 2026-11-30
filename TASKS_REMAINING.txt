@@ -1,0 +1,9 @@
+================================================================================
+TASKS REMAINING — SMART WASTE SEGREGATION AND REWARD MANAGEMENT SYSTEM
+================================================================================
+
+All Phase 1 (Core MVP) tasks have been completed and verified!
+See TASKS_COMPLETED.txt for the full log of completed work.
+
+Future phases (Phase 2–5) are documented in PROJECT_ROADMAP.txt and will be
+added here when you decide to start post-MVP development.

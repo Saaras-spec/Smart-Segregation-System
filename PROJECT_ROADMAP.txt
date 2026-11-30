@@ -1,0 +1,104 @@
+================================================================================
+PROJECT ROADMAP — SMART WASTE SEGREGATION AND REWARD MANAGEMENT SYSTEM
+================================================================================
+
+VISION
+------
+Encourage household waste segregation by rewarding citizens with digital Green
+Coins when they bring separated waste (Plastic, Metal, General Waste) to
+registered community collection centres.
+
+================================================================================
+PHASE 1: CORE MVP (CURRENT SCOPE)
+================================================================================
+Goal: Working, secure, beginner-friendly end-to-end full-stack application.
+
+Modules:
+1. Project Setup & Architecture
+   - Separate frontend/ (Next.js App Router, JS, Tailwind CSS) and backend/
+     (Node.js, Express, JS, MongoDB/Mongoose).
+2. Authentication & Role-Based Authorization
+   - Citizen registration, login, logout, bcrypt password hashing, JWT auth.
+   - Roles: citizen, operator, admin with backend role verification.
+3. Collection Centre Management
+   - Admin CRUD for centres, active/inactive status, operator assignment.
+   - Citizen view of available centres.
+4. Operator Dashboard & Waste Collection
+   - Assigned centre stats, citizen lookup (email/ID), weight entry (Plastic,
+     Metal, General), live reward preview, backend validation & calculation.
+5. Green Coins Reward Engine
+   - Centralized backend services/rewardService.js with configurable rates
+     (RewardRule model; initial: Plastic=10, Metal=15, General=0 coins/kg).
+6. Wallet & Transactions
+   - Automatic wallet creation, atomic wallet balance/totalEarned updates,
+     linked Transaction records, duplicate credit prevention.
+7. Collection History
+   - Role-scoped history: citizen (own), operator (assigned centre), admin (all).
+8. Basic Rewards Catalogue
+   - Catalogue-only display of sample rewards and required Green Coins.
+9. Admin Dashboard
+   - System metrics, user directory, centre management, collection records,
+     and reward rate configuration.
+
+Dependencies:
+- Auth & User model -> Centres, Wallet, Operator/Admin dashboards.
+- Centres & RewardRule -> Waste Collection & Reward Engine.
+- Waste Collection -> Wallet credit & Transaction history.
+
+================================================================================
+PHASE 2: DIGITAL COLLECTION EXPERIENCE (POST-MVP)
+================================================================================
+- Digital collection receipts
+- Downloadable PDF receipts
+- QR-based citizen identification (for faster lookup at centres)
+- Citizen-side collection confirmation / acknowledgment
+
+Dependencies: Phase 1 Collection & User models.
+
+================================================================================
+PHASE 3: REWARDS AND ENGAGEMENT (POST-MVP)
+================================================================================
+- Full reward redemption workflow (deducting from Wallet, updating totalRedeemed)
+- Redemption history & voucher/code generation
+- Email / SMS notifications for collections and redemptions
+
+Dependencies: Phase 1 Wallet, Transaction, and Reward models.
+
+================================================================================
+PHASE 4: VERIFICATION AND ANALYTICS (POST-MVP)
+================================================================================
+- OTP verification for high-value collections or redemptions
+- Dispute management workflow between citizens and operators
+- System audit logs for admin & operator actions
+- Advanced environmental & collection analytics
+- Fraud monitoring and anomaly detection
+
+Dependencies: Phase 2 confirmation & Phase 3 redemption workflows.
+
+================================================================================
+PHASE 5: ADVANCED INTEGRATIONS (POST-MVP)
+================================================================================
+- Google Maps / geolocation integration for finding nearest centres
+- IoT digital weighing-scale integration (auto-populating weights)
+- AI-assisted waste classification (camera-based sorting verification)
+- Reward partner dashboard for external eco-brands
+- Environmental impact reporting (CO2 saved, landfill diverted)
+
+Dependencies: Mature Phase 1–4 platform and external hardware/API partners.
+
+================================================================================
+FEATURES INTENTIONALLY POSTPONED (DO NOT IMPLEMENT IN MVP)
+================================================================================
+- Digital PDF receipts
+- QR-based citizen identification
+- OTP confirmation
+- Citizen-side collection confirmation
+- Actual reward redemption
+- Email/SMS notifications
+- Google Maps / live geolocation
+- Advanced fraud detection
+- AI waste classification
+- IoT weighing-scale integration
+- Reward partner dashboard
+- Advanced environmental analytics
+================================================================================
