@@ -35,10 +35,16 @@ const transactionSchema = new mongoose.Schema(
   }
 );
 
-// Guarantee at most one earning transaction per collection
+// Guarantee at most one earning transaction per collection (ignores redeem rows where collectionId is null)
 transactionSchema.index(
   { collectionId: 1, type: 1 },
-  { unique: true, sparse: true }
+  {
+    unique: true,
+    partialFilterExpression: {
+      collectionId: { $type: 'objectId' },
+      type: 'earn',
+    },
+  }
 );
 transactionSchema.index({ userId: 1, createdAt: -1 });
 

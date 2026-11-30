@@ -13,8 +13,17 @@ const notFound = (req, res, next) => {
  * stack traces in production.
  */
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode =
+    res.statusCode !== 200 ? res.statusCode : err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
+
+  // Handle Multer file upload errors cleanly
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'Uploaded file exceeds the 5 MB size limit';
+    }
+  }
 
   // Handle invalid MongoDB ObjectId errors cleanly
   if (err.name === 'CastError' && err.kind === 'ObjectId') {

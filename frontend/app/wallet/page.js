@@ -43,7 +43,7 @@ function WalletContent() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
           <p className="text-sm font-medium text-slate-500">
             Current Green Coins Balance
@@ -58,6 +58,14 @@ function WalletContent() {
           </p>
           <p className="mt-2 text-4xl font-bold text-slate-900">
             {wallet?.totalEarned ?? 0}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-sm font-medium text-slate-500">
+            Total Coins Redeemed
+          </p>
+          <p className="mt-2 text-4xl font-bold text-slate-900">
+            {wallet?.totalRedeemed ?? 0}
           </p>
         </div>
       </div>
@@ -84,27 +92,40 @@ function WalletContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {transactions.map((tx) => (
-                  <tr key={tx._id}>
-                    <td className="py-2.5 pr-4 text-slate-600">
-                      {new Date(tx.createdAt).toLocaleString()}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium capitalize text-emerald-700">
-                        {tx.type}
-                      </span>
-                    </td>
-                    <td className="py-2.5 pr-4 text-slate-800">
-                      {tx.description}
-                    </td>
-                    <td className="py-2.5 pr-4 font-mono text-xs text-slate-500">
-                      {tx.collectionId ? String(tx.collectionId).slice(-8) : '—'}
-                    </td>
-                    <td className="py-2.5 font-semibold text-emerald-700">
-                      +{tx.amount}
-                    </td>
-                  </tr>
-                ))}
+                {transactions.map((tx) => {
+                  const isRedeem = tx.type === 'redeem';
+                  return (
+                    <tr key={tx._id}>
+                      <td className="py-2.5 pr-4 text-slate-600">
+                        {new Date(tx.createdAt).toLocaleString()}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                            isRedeem
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {tx.type}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-4 text-slate-800">
+                        {tx.description}
+                      </td>
+                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-500">
+                        {tx.collectionId ? String(tx.collectionId).slice(-8) : '—'}
+                      </td>
+                      <td
+                        className={`py-2.5 font-semibold ${
+                          isRedeem ? 'text-amber-700' : 'text-emerald-700'
+                        }`}
+                      >
+                        {isRedeem ? `-${tx.amount}` : `+${tx.amount}`}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

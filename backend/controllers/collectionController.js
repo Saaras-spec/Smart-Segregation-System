@@ -1,3 +1,4 @@
+const fs = require('fs');
 const mongoose = require('mongoose');
 const Collection = require('../models/Collection');
 const User = require('../models/User');
@@ -38,7 +39,8 @@ const searchCitizen = async (req, res, next) => {
       return res.status(200).json({ success: true, citizens: [] });
     }
 
-    const conditions = [{ email: { $regex: q, $options: 'i' } }];
+    const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const conditions = [{ email: { $regex: escapedQuery, $options: 'i' } }];
     if (mongoose.Types.ObjectId.isValid(q)) {
       conditions.push({ _id: q });
     }
@@ -71,6 +73,9 @@ const submitCollection = async (req, res, next) => {
     } = req.body;
 
     if (!citizenId) {
+      if (req.file?.path) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+      }
       res.status(400);
       return next(new Error('citizenId is required'));
     }
@@ -95,6 +100,9 @@ const submitCollection = async (req, res, next) => {
       ...result,
     });
   } catch (error) {
+    if (req.file?.path) {
+      fs.promises.unlink(req.file.path).catch(() => {});
+    }
     if (error.statusCode) {
       res.status(error.statusCode);
     }
@@ -117,10 +125,15 @@ const getOperatorCollections = async (req, res, next) => {
       });
     }
 
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
+    const now = new Date();
+    const startOfDay = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    );
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const skip = (page - 1) * limit;
 
-    const [todayStats, collections] = await Promise.all([
+    const [todayStats, collections, total] = await Promise.all([
       Collection.aggregate([
         {
           $match: {
@@ -141,7 +154,9 @@ const getOperatorCollections = async (req, res, next) => {
         .populate('userId', 'name email')
         .populate('centreId', 'name')
         .sort({ createdAt: -1 })
-        .limit(20),
+        .skip(skip)
+        .limit(limit),
+      Collection.countDocuments({ centreId: req.user.centreId }),
     ]);
 
     const stats = todayStats[0] || { todayCount: 0, todayWeight: 0 };
@@ -151,6 +166,12 @@ const getOperatorCollections = async (req, res, next) => {
       todayCount: stats.todayCount,
       todayWeight: Math.round(stats.todayWeight * 100) / 100,
       collections,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
     });
   } catch (error) {
     next(error);
@@ -179,14 +200,31 @@ const getMyCollections = async (req, res, next) => {
  */
 const getAllCollectionsAdmin = async (req, res, next) => {
   try {
-    const collections = await Collection.find()
-      .populate('userId', 'name email')
-      .populate('centreId', 'name')
-      .populate('operatorId', 'name email')
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 100));
+    const skip = (page - 1) * limit;
 
-    res.status(200).json({ success: true, collections });
+    const [collections, total] = await Promise.all([
+      Collection.find()
+        .populate('userId', 'name email')
+        .populate('centreId', 'name')
+        .populate('operatorId', 'name email')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Collection.countDocuments(),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      collections,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
   } catch (error) {
     next(error);
   }

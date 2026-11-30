@@ -1,6 +1,13 @@
 const CollectionCentre = require('../models/CollectionCentre');
 const User = require('../models/User');
 
+const parseBoolean = (value) => {
+  if (typeof value === 'boolean') return value;
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return Boolean(value);
+};
+
 /**
  * GET /api/centres
  * Returns all active collection centres for citizens and operators.
@@ -57,7 +64,7 @@ const createCentre = async (req, res, next) => {
       address: String(address).trim(),
       contactNumber: String(contactNumber).trim(),
       operatingHours: String(operatingHours).trim(),
-      isActive: isActive !== undefined ? Boolean(isActive) : true,
+      isActive: isActive !== undefined ? parseBoolean(isActive) : true,
     });
 
     res.status(201).json({
@@ -84,13 +91,39 @@ const updateCentre = async (req, res, next) => {
       return next(new Error('Collection centre not found'));
     }
 
-    if (name !== undefined) centre.name = String(name).trim();
-    if (address !== undefined) centre.address = String(address).trim();
-    if (contactNumber !== undefined)
-      centre.contactNumber = String(contactNumber).trim();
-    if (operatingHours !== undefined)
-      centre.operatingHours = String(operatingHours).trim();
-    if (isActive !== undefined) centre.isActive = Boolean(isActive);
+    if (name !== undefined) {
+      const trimmed = String(name).trim();
+      if (!trimmed) {
+        res.status(400);
+        return next(new Error('Centre name cannot be empty'));
+      }
+      centre.name = trimmed;
+    }
+    if (address !== undefined) {
+      const trimmed = String(address).trim();
+      if (!trimmed) {
+        res.status(400);
+        return next(new Error('Address cannot be empty'));
+      }
+      centre.address = trimmed;
+    }
+    if (contactNumber !== undefined) {
+      const trimmed = String(contactNumber).trim();
+      if (!trimmed) {
+        res.status(400);
+        return next(new Error('Contact number cannot be empty'));
+      }
+      centre.contactNumber = trimmed;
+    }
+    if (operatingHours !== undefined) {
+      const trimmed = String(operatingHours).trim();
+      if (!trimmed) {
+        res.status(400);
+        return next(new Error('Operating hours cannot be empty'));
+      }
+      centre.operatingHours = trimmed;
+    }
+    if (isActive !== undefined) centre.isActive = parseBoolean(isActive);
 
     await centre.save();
 
@@ -118,7 +151,7 @@ const toggleCentreStatus = async (req, res, next) => {
 
     centre.isActive =
       req.body.isActive !== undefined
-        ? Boolean(req.body.isActive)
+        ? parseBoolean(req.body.isActive)
         : !centre.isActive;
 
     await centre.save();

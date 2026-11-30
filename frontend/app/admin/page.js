@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import AuthGuard from '../../components/AuthGuard';
 import DashboardShell from '../../components/DashboardShell';
-import { apiRequest, BACKEND_ORIGIN } from '../../lib/api';
+import PhotoViewButton from '../../components/PhotoViewButton';
+import { apiRequest } from '../../lib/api';
 import { getToken } from '../../lib/auth';
 
 const ADMIN_ROLES = ['admin'];
@@ -172,10 +173,14 @@ function AdminDashboardContent() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="plasticRate"
+              className="block text-sm font-medium text-slate-700"
+            >
               Plastic Rate (coins/kg)
             </label>
             <input
+              id="plasticRate"
               type="number"
               min="0"
               step="0.5"
@@ -188,10 +193,14 @@ function AdminDashboardContent() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="metalRate"
+              className="block text-sm font-medium text-slate-700"
+            >
               Metal Rate (coins/kg)
             </label>
             <input
+              id="metalRate"
               type="number"
               min="0"
               step="0.5"
@@ -204,10 +213,14 @@ function AdminDashboardContent() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="generalRate"
+              className="block text-sm font-medium text-slate-700"
+            >
               General Waste Rate (coins/kg)
             </label>
             <input
+              id="generalRate"
               type="number"
               min="0"
               step="0.5"
@@ -317,14 +330,7 @@ function AdminDashboardContent() {
                     </td>
                     <td className="py-2.5">
                       {c.imageUrl ? (
-                        <a
-                          href={`${BACKEND_ORIGIN}${c.imageUrl}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-medium text-emerald-600 hover:underline"
-                        >
-                          View
-                        </a>
+                        <PhotoViewButton imageUrl={c.imageUrl} />
                       ) : (
                         <span className="text-xs text-slate-400">—</span>
                       )}

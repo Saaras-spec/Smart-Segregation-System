@@ -17,6 +17,7 @@ import {
 export default function AuthGuard({ allowedRoles, children }) {
   const router = useRouter();
   const [state, setState] = useState({ loading: true, user: null, wallet: null });
+  const allowedRolesKey = Array.isArray(allowedRoles) ? allowedRoles.join(',') : '';
 
   useEffect(() => {
     let active = true;
@@ -33,7 +34,8 @@ export default function AuthGuard({ allowedRoles, children }) {
         const user = res.user;
         setAuthSession(token, user);
 
-        if (allowedRoles && !allowedRoles.includes(user.role)) {
+        const roles = allowedRolesKey ? allowedRolesKey.split(',') : null;
+        if (roles && !roles.includes(user.role)) {
           router.replace(getDashboardPathForRole(user.role));
           return;
         }
@@ -49,7 +51,7 @@ export default function AuthGuard({ allowedRoles, children }) {
     return () => {
       active = false;
     };
-  }, [allowedRoles, router]);
+  }, [allowedRolesKey, router]);
 
   if (state.loading) {
     return (

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import AuthGuard from '../../components/AuthGuard';
 import DashboardShell from '../../components/DashboardShell';
-import { apiRequest, BACKEND_ORIGIN } from '../../lib/api';
+import PhotoViewButton from '../../components/PhotoViewButton';
+import { apiRequest } from '../../lib/api';
 import { getToken } from '../../lib/auth';
 
 const CITIZEN_ROLES = ['citizen'];
@@ -92,14 +93,7 @@ function CollectionsContent() {
                   </td>
                   <td className="py-2.5">
                     {col.imageUrl ? (
-                      <a
-                        href={`${BACKEND_ORIGIN}${col.imageUrl}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-medium text-emerald-600 hover:underline"
-                      >
-                        View
-                      </a>
+                      <PhotoViewButton imageUrl={col.imageUrl} />
                     ) : (
                       <span className="text-xs text-slate-400">—</span>
                     )}

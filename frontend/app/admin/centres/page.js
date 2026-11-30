@@ -169,10 +169,14 @@ function AdminCentresContent() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="centreName"
+              className="block text-sm font-medium text-slate-700"
+            >
               Centre Name
             </label>
             <input
+              id="centreName"
               type="text"
               required
               value={form.name}
@@ -183,10 +187,14 @@ function AdminCentresContent() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="centreContact"
+              className="block text-sm font-medium text-slate-700"
+            >
               Contact Number
             </label>
             <input
+              id="centreContact"
               type="text"
               required
               value={form.contactNumber}
@@ -199,10 +207,14 @@ function AdminCentresContent() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="centreAddress"
+              className="block text-sm font-medium text-slate-700"
+            >
               Address
             </label>
             <input
+              id="centreAddress"
               type="text"
               required
               value={form.address}
@@ -213,10 +225,14 @@ function AdminCentresContent() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="centreHours"
+              className="block text-sm font-medium text-slate-700"
+            >
               Operating Hours
             </label>
             <input
+              id="centreHours"
               type="text"
               required
               value={form.operatingHours}

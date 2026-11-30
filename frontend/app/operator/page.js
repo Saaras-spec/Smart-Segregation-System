@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import AuthGuard from '../../components/AuthGuard';
 import DashboardShell from '../../components/DashboardShell';
-import { apiRequest, BACKEND_ORIGIN } from '../../lib/api';
+import PhotoViewButton from '../../components/PhotoViewButton';
+import { apiRequest } from '../../lib/api';
 import { getToken } from '../../lib/auth';
 
 const OPERATOR_ROLES = ['operator'];
@@ -39,7 +40,16 @@ function OperatorContent({ user }) {
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+  const [idempotencyKey, setIdempotencyKey] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -113,14 +123,19 @@ function OperatorContent({ user }) {
 
     try {
       const token = getToken();
-      const idempotencyKey = `col_${user.id}_${selectedCitizen._id}_${Date.now()}`;
+      const key =
+        idempotencyKey ||
+        `col_${user.id}_${selectedCitizen._id}_${Date.now()}`;
+      if (!idempotencyKey) {
+        setIdempotencyKey(key);
+      }
 
       const formData = new FormData();
       formData.append('citizenId', selectedCitizen._id);
       formData.append('plasticWeight', String(plasticVal));
       formData.append('metalWeight', String(metalVal));
       formData.append('generalWeight', String(generalVal));
-      formData.append('idempotencyKey', idempotencyKey);
+      formData.append('idempotencyKey', key);
       if (imageFile) {
         formData.append('image', imageFile);
       }
@@ -135,10 +150,14 @@ function OperatorContent({ user }) {
         `${res.message} — ${selectedCitizen.name} earned ${res.collection.totalCoins} Green Coins.`
       );
       setSelectedCitizen(null);
+      setIdempotencyKey('');
       setSearchQuery('');
       setSearchResults([]);
       setWeights({ plasticWeight: '0', metalWeight: '0', generalWeight: '0' });
       setImageFile(null);
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
       setImagePreview('');
       setShowForm(false);
       await loadDashboard();
@@ -172,12 +191,25 @@ function OperatorContent({ user }) {
           </p>
           {centre ? (
             <>
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
-                {centre.name}
-              </h2>
+              <div className="mt-1 flex items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-900">
+                  {centre.name}
+                </h2>
+                {!centre.isActive && (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                    Inactive
+                  </span>
+                )}
+              </div>
               <p className="mt-0.5 text-sm text-slate-600">
                 {centre.address} &bull; {centre.operatingHours}
               </p>
+              {!centre.isActive && (
+                <p className="mt-1 text-xs font-medium text-amber-700">
+                  This collection centre is currently inactive. Ask an admin to
+                  reactivate it before recording new collections.
+                </p>
+              )}
             </>
           ) : (
             <p className="mt-1 text-sm font-medium text-amber-700">
@@ -189,7 +221,7 @@ function OperatorContent({ user }) {
 
         <button
           type="button"
-          disabled={!centre}
+          disabled={!centre || !centre.isActive}
           onClick={() => setShowForm((prev) => !prev)}
           className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -218,7 +250,7 @@ function OperatorContent({ user }) {
       </div>
 
       {/* New Collection Form */}
-      {showForm && centre && (
+      {showForm && centre && centre.isActive && (
         <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
           <h3 className="text-lg font-semibold text-slate-900">
             Record New Waste Collection
@@ -253,6 +285,7 @@ function OperatorContent({ user }) {
                   type="button"
                   onClick={() => {
                     setSelectedCitizen(c);
+                    setIdempotencyKey(`col_${user.id}_${c._id}_${Date.now()}`);
                     setSearchResults([]);
                   }}
                   className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2 text-left text-sm hover:border-emerald-400 hover:bg-emerald-50"
@@ -293,10 +326,14 @@ function OperatorContent({ user }) {
           <form onSubmit={handleCollectionSubmit} className="mt-5 space-y-5">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="plasticWeight"
+                  className="block text-sm font-medium text-slate-700"
+                >
                   Plastic Weight (kg)
                 </label>
                 <input
+                  id="plasticWeight"
                   type="number"
                   step="0.01"
                   min="0"
@@ -310,10 +347,14 @@ function OperatorContent({ user }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="metalWeight"
+                  className="block text-sm font-medium text-slate-700"
+                >
                   Metal Weight (kg)
                 </label>
                 <input
+                  id="metalWeight"
                   type="number"
                   step="0.01"
                   min="0"
@@ -327,10 +368,14 @@ function OperatorContent({ user }) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="generalWeight"
+                  className="block text-sm font-medium text-slate-700"
+                >
                   General Waste (kg)
                 </label>
                 <input
+                  id="generalWeight"
                   type="number"
                   step="0.01"
                   min="0"
@@ -346,14 +391,21 @@ function OperatorContent({ user }) {
 
             {/* Optional Waste Image Upload */}
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="wastePhoto"
+                className="block text-sm font-medium text-slate-700"
+              >
                 Waste Photo (Optional — JPEG, PNG, WebP, max 5MB)
               </label>
               <input
+                id="wastePhoto"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => {
                   const file = e.target.files?.[0] || null;
+                  if (imagePreview) {
+                    URL.revokeObjectURL(imagePreview);
+                  }
                   setImageFile(file);
                   setImagePreview(file ? URL.createObjectURL(file) : '');
                 }}
@@ -454,14 +506,7 @@ function OperatorContent({ user }) {
                     </td>
                     <td className="py-2.5">
                       {col.imageUrl ? (
-                        <a
-                          href={`${BACKEND_ORIGIN}${col.imageUrl}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-medium text-emerald-600 hover:underline"
-                        >
-                          View
-                        </a>
+                        <PhotoViewButton imageUrl={col.imageUrl} />
                       ) : (
                         <span className="text-xs text-slate-400">—</span>
                       )}
