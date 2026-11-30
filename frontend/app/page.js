@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import ApiHealthBadge from '../components/ApiHealthBadge';
 
 export default function HomePage() {
   return (
@@ -34,7 +33,10 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="max-w-3xl space-y-6">
-          <ApiHealthBadge />
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-800">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Community Recycling &amp; Rewards
+          </div>
 
           <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
             Smart Waste Segregation &amp;{' '}
