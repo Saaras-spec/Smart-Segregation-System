@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const CollectionCentre = require('../models/CollectionCentre');
 const User = require('../models/User');
 const Wallet = require('../models/Wallet');
 
@@ -22,12 +23,13 @@ const formatUserResponse = (user) => ({
 
 /**
  * POST /api/auth/register
- * Public registration always creates a 'citizen' account and an empty Wallet.
- * Role is never accepted from the request body.
+ * Public registration creates a 'citizen' account (with Wallet) by default,
+ * or an 'operator' account when the valid secret KEY is provided.
+ * 'admin' role is never accepted from public registration.
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role, key, centreId } = req.body;
 
     if (!name || !email || !password) {
       res.status(400);
@@ -37,6 +39,34 @@ const register = async (req, res, next) => {
     if (typeof password !== 'string' || password.length < 6) {
       res.status(400);
       return next(new Error('Password must be at least 6 characters'));
+    }
+
+    const requestedRole = role === 'operator' ? 'operator' : 'citizen';
+    if (role && role !== 'citizen' && role !== 'operator') {
+      res.status(400);
+      return next(new Error('Invalid registration role'));
+    }
+
+    let assignedCentreId = null;
+    if (requestedRole === 'operator') {
+      const expectedKey = process.env.OPERATOR_SECRET_KEY || 'WASTE123';
+      if (!key || String(key).trim() !== expectedKey) {
+        res.status(403);
+        return next(new Error('Invalid operator secret KEY'));
+      }
+      if (!centreId) {
+        res.status(400);
+        return next(new Error('Please select a collection centre location'));
+      }
+      const centre = await CollectionCentre.findOne({
+        _id: centreId,
+        isActive: true,
+      });
+      if (!centre) {
+        res.status(400);
+        return next(new Error('Selected collection centre is invalid or inactive'));
+      }
+      assignedCentreId = centre._id;
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -49,25 +79,39 @@ const register = async (req, res, next) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const user = await User.create({
+    const createdUser = await User.create({
       name: String(name).trim(),
       email: normalizedEmail,
       passwordHash,
-      role: 'citizen',
+      role: requestedRole,
+      ...(assignedCentreId ? { centreId: assignedCentreId } : {}),
     });
 
-    await Wallet.create({
-      userId: user._id,
-      balance: 0,
-      totalEarned: 0,
-      totalRedeemed: 0,
-    });
+    if (requestedRole === 'citizen') {
+      await Wallet.create({
+        userId: createdUser._id,
+        balance: 0,
+        totalEarned: 0,
+        totalRedeemed: 0,
+      });
+    }
+
+    const user =
+      requestedRole === 'operator'
+        ? await User.findById(createdUser._id).populate(
+            'centreId',
+            'name address operatingHours isActive'
+          )
+        : createdUser;
 
     const token = generateToken(user);
 
     res.status(201).json({
       success: true,
-      message: 'Citizen account registered successfully',
+      message:
+        requestedRole === 'operator'
+          ? 'Operator account registered successfully'
+          : 'Citizen account registered successfully',
       token,
       user: formatUserResponse(user),
     });
@@ -82,7 +126,7 @@ const register = async (req, res, next) => {
  */
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, role } = req.body;
 
     if (!email || !password) {
       res.status(400);
@@ -103,6 +147,13 @@ const login = async (req, res, next) => {
     if (!isMatch) {
       res.status(401);
       return next(new Error('Invalid email or password'));
+    }
+
+    if (role && ['citizen', 'operator'].includes(role) && user.role !== role) {
+      res.status(403);
+      return next(
+        new Error(`This account is registered as ${user.role}, not ${role}`)
+      );
     }
 
     const token = generateToken(user);

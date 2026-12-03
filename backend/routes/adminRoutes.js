@@ -8,7 +8,7 @@ const { authorizeRoles } = require('../middleware/roleMiddleware');
 
 const router = express.Router();
 
-router.use(protect, authorizeRoles('admin'));
+router.use(protect, authorizeRoles('operator'));
 
 router.get('/overview', getAdminOverview);
 router.put('/reward-rules', updateRewardRules);

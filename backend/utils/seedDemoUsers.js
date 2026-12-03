@@ -7,8 +7,7 @@ const User = require('../models/User');
 dotenv.config();
 
 /**
- * Seeds default demo accounts for Admin and Operator roles
- * so all three roles can be tested during development.
+ * Seeds a default demo Operator account for testing.
  * Run with: node utils/seedDemoUsers.js (from backend/)
  */
 const seedDemoUsers = async () => {
@@ -19,12 +18,6 @@ const seedDemoUsers = async () => {
   }
 
   const demoAccounts = [
-    {
-      name: 'System Admin',
-      email: 'admin@greencoin.local',
-      password: 'Password123!',
-      role: 'admin',
-    },
     {
       name: 'Centre Operator',
       email: 'operator@greencoin.local',

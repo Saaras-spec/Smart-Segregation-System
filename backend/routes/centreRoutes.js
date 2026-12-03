@@ -12,18 +12,21 @@ const { authorizeRoles } = require('../middleware/roleMiddleware');
 
 const router = express.Router();
 
+// Public list of active centres for operator registration dropdown
+router.get('/public', getActiveCentres);
+
 // Authenticated citizens/operators/admins can view active centres
 router.get('/', protect, getActiveCentres);
 
-// Admin-only centre management routes
-router.get('/admin', protect, authorizeRoles('admin'), getAllCentresAdmin);
-router.post('/', protect, authorizeRoles('admin'), createCentre);
-router.put('/:id', protect, authorizeRoles('admin'), updateCentre);
-router.patch('/:id/status', protect, authorizeRoles('admin'), toggleCentreStatus);
+// Operator centre management routes
+router.get('/admin', protect, authorizeRoles('operator'), getAllCentresAdmin);
+router.post('/', protect, authorizeRoles('operator'), createCentre);
+router.put('/:id', protect, authorizeRoles('operator'), updateCentre);
+router.patch('/:id/status', protect, authorizeRoles('operator'), toggleCentreStatus);
 router.patch(
   '/:id/assign-operator',
   protect,
-  authorizeRoles('admin'),
+  authorizeRoles('operator'),
   assignOperator
 );
 

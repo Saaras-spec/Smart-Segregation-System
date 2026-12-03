@@ -3,10 +3,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import AuthGuard from '../../../components/AuthGuard';
 import DashboardShell from '../../../components/DashboardShell';
+import {
+  Card,
+  CardTitle,
+  EmptyState,
+  ErrorBanner,
+  Highlight,
+  LoadingSkeleton,
+  ViewHead,
+} from '../../../components/ui/DashboardWidgets';
 import { apiRequest } from '../../../lib/api';
 import { getToken } from '../../../lib/auth';
 
-const ADMIN_ROLES = ['admin'];
+const ADMIN_ROLES = ['operator'];
 
 const EMPTY_FORM = {
   name: '',
@@ -15,7 +24,7 @@ const EMPTY_FORM = {
   operatingHours: '',
 };
 
-function AdminCentresContent() {
+function AdminCentresContent({ searchQuery }) {
   const [centres, setCentres] = useState([]);
   const [operators, setOperators] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -131,184 +140,192 @@ function AdminCentresContent() {
     }
   };
 
+  if (loading) return <LoadingSkeleton label="Loading collection centres..." />;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filteredCentres = centres.filter(
+    (c) =>
+      !q ||
+      `${c.name} ${c.address} ${c.contactNumber}`.toLowerCase().includes(q)
+  );
+
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-      {message && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+      <ViewHead
+        title="Manage Collection Centres"
+        sub="Add, edit, activate/deactivate centres and assign operators."
+      />
+
+      <ErrorBanner message={error} />
+      {message ? (
+        <div className="rounded-2xl bg-[var(--fy-soft)] px-4 py-3 text-sm font-medium text-[var(--fy-text)] ring-1 ring-current/20">
           {message}
         </div>
-      )}
+      ) : null}
 
       {/* Add / Edit Centre Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {editingId ? 'Edit Collection Centre' : 'Add New Collection Centre'}
-          </h2>
-          {editingId && (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(null);
-                setForm(EMPTY_FORM);
-              }}
-              className="text-sm font-medium text-slate-600 hover:underline"
-            >
-              Cancel Edit
-            </button>
-          )}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="centreName"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Centre Name
-            </label>
-            <input
-              id="centreName"
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="GreenPoint Sector 12"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
+      <Card label="Add or Edit Collection Centre">
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4 flex items-center justify-between">
+            <CardTitle>
+              {editingId ? 'Edit Collection Centre' : 'Add New Collection Centre'}
+            </CardTitle>
+            {editingId ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(null);
+                  setForm(EMPTY_FORM);
+                }}
+                className="text-sm font-medium text-muted-foreground hover:underline"
+              >
+                Cancel Edit
+              </button>
+            ) : null}
           </div>
 
-          <div>
-            <label
-              htmlFor="centreContact"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Contact Number
-            </label>
-            <input
-              id="centreContact"
-              type="text"
-              required
-              value={form.contactNumber}
-              onChange={(e) =>
-                setForm({ ...form, contactNumber: e.target.value })
-              }
-              placeholder="+91 98765 43210"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="centreName"
+                className="block text-sm font-medium text-foreground"
+              >
+                Centre Name
+              </label>
+              <input
+                id="centreName"
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="GreenPoint Sector 12"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--fy-700)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="centreContact"
+                className="block text-sm font-medium text-foreground"
+              >
+                Contact Number
+              </label>
+              <input
+                id="centreContact"
+                type="text"
+                required
+                value={form.contactNumber}
+                onChange={(e) =>
+                  setForm({ ...form, contactNumber: e.target.value })
+                }
+                placeholder="+91 98765 43210"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--fy-700)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="centreAddress"
+                className="block text-sm font-medium text-foreground"
+              >
+                Address
+              </label>
+              <input
+                id="centreAddress"
+                type="text"
+                required
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                placeholder="Plot 4, Main Market Road"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--fy-700)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="centreHours"
+                className="block text-sm font-medium text-foreground"
+              >
+                Operating Hours
+              </label>
+              <input
+                id="centreHours"
+                type="text"
+                required
+                value={form.operatingHours}
+                onChange={(e) =>
+                  setForm({ ...form, operatingHours: e.target.value })
+                }
+                placeholder="9:00 AM - 6:00 PM"
+                className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--fy-700)]"
+              />
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="centreAddress"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Address
-            </label>
-            <input
-              id="centreAddress"
-              type="text"
-              required
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="Plot 4, Main Market Road"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="centreHours"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Operating Hours
-            </label>
-            <input
-              id="centreHours"
-              type="text"
-              required
-              value={form.operatingHours}
-              onChange={(e) =>
-                setForm({ ...form, operatingHours: e.target.value })
-              }
-              placeholder="9:00 AM - 6:00 PM"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="mt-4 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-        >
-          {submitting
-            ? 'Saving...'
-            : editingId
+          <button
+            type="submit"
+            disabled={submitting}
+            className="fy-primary mt-4 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
+          >
+            {submitting
+              ? 'Saving...'
+              : editingId
               ? 'Update Centre'
               : 'Add Collection Centre'}
-        </button>
-      </form>
+          </button>
+        </form>
+      </Card>
 
       {/* Centres List */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">
-          Registered Collection Centres ({centres.length})
-        </h2>
+      <Card label="Registered collection centres">
+        <CardTitle>Collection Centres ({filteredCentres.length})</CardTitle>
 
-        {loading ? (
-          <p className="text-sm text-slate-600">Loading centres...</p>
-        ) : centres.length === 0 ? (
-          <p className="text-sm text-slate-600">
-            No collection centres added yet. Use the form above to add one.
-          </p>
+        {filteredCentres.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState
+              title="No collection centres found"
+              description="Add your first collection centre using the form above."
+            />
+          </div>
         ) : (
-          <div className="space-y-4">
-            {centres.map((centre) => {
+          <div className="mt-4 space-y-4">
+            {filteredCentres.map((centre) => {
               const assignedOps = operators.filter(
-                (op) => op.centreId && op.centreId._id === centre._id
+                (op) => op.centreId?._id === centre._id
               );
 
               return (
                 <div
                   key={centre._id}
-                  className="rounded-xl border border-slate-200 p-4"
+                  className="rounded-2xl border border-border bg-background p-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-semibold text-slate-900">
-                          {centre.name}
+                        <h3 className="text-base font-semibold text-foreground">
+                          <Highlight text={centre.name} q={searchQuery} />
                         </h3>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             centre.isActive
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-600'
+                              ? 'bg-[var(--fy-soft)] text-[var(--fy-text)]'
+                              : 'bg-muted text-muted-foreground'
                           }`}
                         >
                           {centre.isActive ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-slate-600">
-                        {centre.address}
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        <Highlight text={centre.address} q={searchQuery} />
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Hours: {centre.operatingHours} &bull; Contact:{' '}
                         {centre.contactNumber}
                       </p>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Assigned Operators:{' '}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Assigned Operator(s):{' '}
                         {assignedOps.length > 0
-                          ? assignedOps.map((op) => op.name).join(', ')
+                          ? assignedOps.map((o) => o.name).join(', ')
                           : 'None'}
                       </p>
                     </div>
@@ -317,17 +334,17 @@ function AdminCentresContent() {
                       <button
                         type="button"
                         onClick={() => handleEdit(centre)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        className="fy-ghost rounded-full px-3.5 py-1.5 text-xs font-semibold"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(centre)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                           centre.isActive
-                            ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            ? 'bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]'
+                            : 'bg-[var(--fy-soft)] text-[var(--fy-text)]'
                         }`}
                       >
                         {centre.isActive ? 'Deactivate' : 'Activate'}
@@ -335,50 +352,58 @@ function AdminCentresContent() {
                     </div>
                   </div>
 
-                  {/* Operator assignment row */}
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                    <select
-                      value={selectedOperatorByCentre[centre._id] || ''}
-                      onChange={(e) =>
-                        setSelectedOperatorByCentre({
-                          ...selectedOperatorByCentre,
-                          [centre._id]: e.target.value,
-                        })
-                      }
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 focus:border-emerald-500 focus:outline-none"
-                    >
-                      <option value="">Select an operator to assign...</option>
-                      {operators.map((op) => (
-                        <option key={op._id} value={op._id}>
-                          {op.name} ({op.email})
-                          {op.centreId ? ` — ${op.centreId.name}` : ''}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => handleAssignOperator(centre._id)}
-                      className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-900"
-                    >
-                      Assign Operator
-                    </button>
-                  </div>
+                  {operators.length > 0 ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                      <select
+                        value={selectedOperatorByCentre[centre._id] || ''}
+                        onChange={(e) =>
+                          setSelectedOperatorByCentre({
+                            ...selectedOperatorByCentre,
+                            [centre._id]: e.target.value,
+                          })
+                        }
+                        className="rounded-xl border border-border bg-card px-3 py-1.5 text-xs text-foreground outline-none focus:border-[var(--fy-700)]"
+                      >
+                        <option value="">Select operator to assign...</option>
+                        {operators.map((op) => (
+                          <option key={op._id} value={op._id}>
+                            {op.name} ({op.email})
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleAssignOperator(centre._id)}
+                        className="fy-primary rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                      >
+                        Assign Operator
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               );
             })}
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
 
 export default function AdminCentresPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+
   return (
     <AuthGuard allowedRoles={ADMIN_ROLES}>
       {({ user }) => (
-        <DashboardShell user={user} title="Manage Collection Centres">
-          <AdminCentresContent />
+        <DashboardShell
+          user={user}
+          title="Manage Collection Centres"
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Search centres..."
+        >
+          <AdminCentresContent searchQuery={searchQuery} />
         </DashboardShell>
       )}
     </AuthGuard>

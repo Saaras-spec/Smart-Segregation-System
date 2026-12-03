@@ -3,6 +3,15 @@
 import { useEffect, useState } from 'react';
 import AuthGuard from '../../components/AuthGuard';
 import DashboardShell from '../../components/DashboardShell';
+import {
+  Card,
+  CardTitle,
+  EmptyState,
+  ErrorBanner,
+  LoadingSkeleton,
+  StatCard,
+  ViewHead,
+} from '../../components/ui/DashboardWidgets';
 import { apiRequest } from '../../lib/api';
 import { getToken } from '../../lib/auth';
 
@@ -25,65 +34,50 @@ function WalletContent() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-        Loading wallet...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        {error}
-      </div>
-    );
-  }
+  if (loading) return <LoadingSkeleton label="Loading wallet..." />;
+  if (error) return <ErrorBanner message={error} />;
 
   return (
     <div className="space-y-6">
+      <ViewHead
+        title="Green Coins Wallet"
+        sub="Review your current coin balance and transaction ledger."
+      />
+
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">
-            Current Green Coins Balance
-          </p>
-          <p className="mt-2 text-4xl font-bold text-emerald-600">
-            {wallet?.balance ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">
-            Total Coins Earned
-          </p>
-          <p className="mt-2 text-4xl font-bold text-slate-900">
-            {wallet?.totalEarned ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-slate-500">
-            Total Coins Redeemed
-          </p>
-          <p className="mt-2 text-4xl font-bold text-slate-900">
-            {wallet?.totalRedeemed ?? 0}
-          </p>
-        </div>
+        <StatCard
+          hero
+          title="Current Balance"
+          value={wallet?.balance ?? 0}
+          note="Available Green Coins"
+        />
+        <StatCard
+          title="Total Earned"
+          value={wallet?.totalEarned ?? 0}
+          note="Credited from drop-offs"
+        />
+        <StatCard
+          title="Total Redeemed"
+          value={wallet?.totalRedeemed ?? 0}
+          note="Spent on eco rewards"
+        />
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">
-          Transaction History
-        </h2>
+      <Card label="Transaction history">
+        <CardTitle>Transaction History</CardTitle>
 
         {transactions.length === 0 ? (
-          <p className="text-sm text-slate-600">
-            No transactions yet. Your Green Coin earnings will appear here.
-          </p>
+          <div className="mt-4">
+            <EmptyState
+              title="No transactions yet"
+              description="Your Green Coin earnings will appear here once an operator logs a collection."
+            />
+          </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr className="border-b border-border text-xs uppercase text-muted-foreground">
                   <th className="py-2.5 pr-4">Date</th>
                   <th className="py-2.5 pr-4">Type</th>
                   <th className="py-2.5 pr-4">Description</th>
@@ -91,34 +85,38 @@ function WalletContent() {
                   <th className="py-2.5">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {transactions.map((tx) => {
                   const isRedeem = tx.type === 'redeem';
                   return (
                     <tr key={tx._id}>
-                      <td className="py-2.5 pr-4 text-slate-600">
+                      <td className="py-3 pr-4 text-muted-foreground">
                         {new Date(tx.createdAt).toLocaleString()}
                       </td>
-                      <td className="py-2.5 pr-4">
+                      <td className="py-3 pr-4">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                             isRedeem
-                              ? 'bg-amber-50 text-amber-700'
-                              : 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]'
+                              : 'bg-[var(--fy-soft)] text-[var(--fy-text)]'
                           }`}
                         >
                           {tx.type}
                         </span>
                       </td>
-                      <td className="py-2.5 pr-4 text-slate-800">
+                      <td className="py-3 pr-4 text-foreground">
                         {tx.description}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-500">
-                        {tx.collectionId ? String(tx.collectionId).slice(-8) : '—'}
+                      <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                        {tx.collectionId
+                          ? String(tx.collectionId).slice(-8)
+                          : '—'}
                       </td>
                       <td
-                        className={`py-2.5 font-semibold ${
-                          isRedeem ? 'text-amber-700' : 'text-emerald-700'
+                        className={`py-3 font-semibold ${
+                          isRedeem
+                            ? 'text-[var(--fy-amber)]'
+                            : 'text-[var(--fy-text)]'
                         }`}
                       >
                         {isRedeem ? `-${tx.amount}` : `+${tx.amount}`}
@@ -130,7 +128,7 @@ function WalletContent() {
             </table>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -139,7 +137,7 @@ export default function CitizenWalletPage() {
   return (
     <AuthGuard allowedRoles={CITIZEN_ROLES}>
       {({ user }) => (
-        <DashboardShell user={user} title="My Green Coins Wallet">
+        <DashboardShell user={user} title="Wallet">
           <WalletContent />
         </DashboardShell>
       )}

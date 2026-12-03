@@ -33,8 +33,6 @@ export function clearAuthSession() {
 
 export function getDashboardPathForRole(role) {
   switch (role) {
-    case 'admin':
-      return '/admin';
     case 'operator':
       return '/operator';
     case 'citizen':

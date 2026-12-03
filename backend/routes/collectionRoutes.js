@@ -17,7 +17,7 @@ router.get('/rates', protect, getRewardRates);
 router.get(
   '/search-citizen',
   protect,
-  authorizeRoles('operator', 'admin'),
+  authorizeRoles('operator'),
   searchCitizen
 );
 router.post(
@@ -34,6 +34,6 @@ router.get(
   getOperatorCollections
 );
 router.get('/my', protect, authorizeRoles('citizen'), getMyCollections);
-router.get('/admin', protect, authorizeRoles('admin'), getAllCollectionsAdmin);
+router.get('/admin', protect, authorizeRoles('operator'), getAllCollectionsAdmin);
 
 module.exports = router;

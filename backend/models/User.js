@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['citizen', 'operator', 'admin'],
+      enum: ['citizen', 'operator'],
       default: 'citizen',
     },
     centreId: {
