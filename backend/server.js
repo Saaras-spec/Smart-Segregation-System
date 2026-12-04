@@ -22,6 +22,7 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Basic security headers
 app.use((req, res, next) => {
@@ -66,7 +67,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // API Routes
-const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
+const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 120 });
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/centres', centreRoutes);
 app.use('/api/collections', collectionRoutes);

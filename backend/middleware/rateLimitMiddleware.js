@@ -20,7 +20,14 @@ const createRateLimiter = ({ windowMs = 15 * 60 * 1000, max = 30 } = {}) => {
   }
 
   return (req, res, next) => {
-    const key = req.ip || req.socket?.remoteAddress || 'unknown';
+    if (req.method === 'GET') return next();
+    const forwarded = req.headers['x-forwarded-for'];
+    const clientIp =
+      (typeof forwarded === 'string' && forwarded.split(',')[0].trim()) ||
+      req.ip ||
+      req.socket?.remoteAddress ||
+      'unknown';
+    const key = clientIp;
     const now = Date.now();
     let entry = hits.get(key);
 
